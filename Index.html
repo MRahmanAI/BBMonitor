@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Baby Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0e0e1f;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 20px 0;
+    font-family: 'Nunito Sans', sans-serif;
+  }
+
+  .phone {
+    width: 375px;
+    min-height: 812px;
+    background: #13132b;
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 0 8px #222240, 0 40px 80px rgba(0,0,0,0.7);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 28px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #aaa;
+  }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 20px 12px;
+  }
+
+  .profile-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: #4A90D9;
+    border: 2.5px solid rgba(255,255,255,0.5);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+  }
+  .profile-btn .head {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    position: absolute;
+    top: 7px;
+  }
+  .profile-btn .body {
+    width: 22px; height: 12px;
+    border-radius: 50% 50% 0 0;
+    background: #fff;
+    position: absolute;
+    bottom: 0;
+  }
+
+  .logo {
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: #3DD9DC; }
+
+  .gear-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .gear-btn:hover { background: rgba(255,255,255,0.15); }
+  .gear-btn svg { width: 20px; height: 20px; }
+
+  /* Scroll area */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: none;
+  }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* Tiles */
+  .tile {
+    border-radius: 18px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s, filter 0.15s;
+    text-decoration: none;
+    border: 2.5px solid rgba(255,255,255,0.45);
+  }
+  .tile:active { transform: scale(0.97); filter: brightness(0.95); }
+
+  .tile-full { height: 78px; }
+  .tile-half { height: 72px; width: calc(50% - 5px); }
+
+  .tile-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .tile-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: -0.3px;
+  }
+
+  .tile-icon {
+    width: 46px; height: 46px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tile-icon svg { width: 38px; height: 38px; }
+
+  /* Sleep — cyan */
+  .tile-sleep { background: #3DD9DC; }
+  .tile-sleep .tile-label { color: #04342C; }
+
+  /* Nursing — orange */
+  .tile-nursing { background: #F07D3A; }
+  .tile-nursing .tile-label { color: #4A1B0C; }
+
+  /* Bottle — orange variant */
+  .tile-bottle { background: #F09040; }
+  .tile-bottle .tile-label { color: #4A1B0C; }
+
+  /* Solids — pink/magenta */
+  .tile-solids { background: #D94F8A; }
+  .tile-solids .tile-label { color: #4B1528; }
+
+  /* Nappy — yellow */
+  .tile-nappy { background: #F0C040; }
+  .tile-nappy .tile-label { color: #412402; }
+
+  /* Potty — amber */
+  .tile-potty { background: #EAB830; }
+  .tile-potty .tile-label { color: #412402; }
+
+  /* Pumping — purple */
+  .tile-pumping { background: #8B6ED4; }
+  .tile-pumping .tile-label { color: #26215C; }
+
+  /* Medicine — teal */
+  .tile-medicine { background: #3ABCB8; }
+  .tile-medicine .tile-label { color: #04342C; }
+
+  /* Growth — green */
+  .tile-growth { background: #5CBF5A; }
+  .tile-growth .tile-label { color: #173404; }
+
+  /* Temperature — hot pink */
+  .tile-temperature { background: #E84585; }
+  .tile-temperature .tile-label { color: #4B1528; }
+
+  /* Customise — dark */
+  .tile-customise {
+    background: #2d2d50;
+    border-color: rgba(255,255,255,0.2);
+    height: 54px;
+  }
+  .tile-customise .tile-label { color: #ccc; font-size: 17px; }
+
+  /* Footer */
+  .footer {
+    background: #0e0e1f;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 10px 0 20px;
+    flex-shrink: 0;
+  }
+
+  .nav-item {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    cursor: pointer;
+    flex: 1;
+  }
+
+  .nav-icon {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-icon svg { width: 24px; height: 24px; }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #555;
+    font-family: 'Nunito Sans', sans-serif;
+  }
+
+  .nav-item.active .nav-label { color: #3DD9DC; }
+  .nav-item.active .nav-icon svg path,
+  .nav-item.active .nav-icon svg rect,
+  .nav-item.active .nav-icon svg circle,
+  .nav-item.active .nav-icon svg polygon { fill: #3DD9DC; }
+
+  /* Shine overlay on tiles */
+  .tile::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    border-radius: 16px 16px 0 0;
+    background: rgba(255,255,255,0.12);
+    pointer-events: none;
+  }
+
+  /* Subtext on tiles */
+  .tile-sub {
+    font-size: 12px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-weight: 600;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+  .tile-text { display: flex; flex-direction: column; }
+
+  /* ===== PAGE SYSTEM ===== */
+  .page {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    inset: 0;
+    background: #0f1629;
+    z-index: 10;
+    border-radius: 44px;
+    overflow: hidden;
+  }
+  .page.active { display: flex; }
+
+  /* Growth page top bar */
+  .growth-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .close-btn {
+    position: absolute;
+    left: 18px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .close-btn:hover { background: rgba(255,255,255,0.16); }
+  .close-btn:active { transform: scale(0.93); }
+  .close-btn svg { width: 16px; height: 16px; }
+
+  .growth-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.2px;
+  }
+
+  /* Form rows */
+  .form-body {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .form-body::-webkit-scrollbar { display: none; }
+
+  .form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    height: 72px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .form-row:hover { background: rgba(255,255,255,0.04); }
+  .form-row:active { background: rgba(255,255,255,0.08); }
+
+  .form-label {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+  }
+
+  .form-value {
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #3DD9DC;
+    border-bottom: 2px solid #3DD9DC;
+    padding-bottom: 2px;
+    min-width: 70px;
+    text-align: right;
+  }
+  .form-value.unset {
+    color: rgba(255,255,255,0.35);
+    border-bottom-color: rgba(255,255,255,0.2);
+  }
+
+
+  /* Hidden date/time native inputs */
+  .form-row input[type="date"],
+  .form-row input[type="time"] {
+    position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;
+  }
+
+  /* Form row right-side value display */
+  .field-val {
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #3DD9DC;
+    border-bottom: 2px solid #3DD9DC;
+    padding-bottom: 2px;
+    min-width: 56px;
+    text-align: right;
+  }
+  .field-val.empty {
+    color: rgba(255,255,255,0.3);
+    border-bottom-color: rgba(255,255,255,0.18);
+  }
+  .field-unit {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.45);
+    margin-left: 4px;
+  }
+  .field-right { display: flex; align-items: baseline; gap: 0; }
+
+  /* Save button */
+  .save-wrap { padding: 16px 20px 28px; flex-shrink: 0; }
+  .save-btn {
+    width: 100%; height: 58px; border-radius: 30px;
+    background: #5CBF5A; border: none;
+    font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 800;
+    color: #173404; cursor: pointer;
+    transition: transform 0.15s, filter 0.15s; letter-spacing: 0.3px;
+  }
+  .save-btn:hover { filter: brightness(1.08); }
+  .save-btn:active { transform: scale(0.97); filter: brightness(0.95); }
+
+  /* Toast */
+  .toast {
+    position: absolute; bottom: 100px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #5CBF5A; color: #173404;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px;
+    padding: 10px 24px; border-radius: 30px;
+    opacity: 0; transition: opacity 0.3s, transform 0.3s;
+    white-space: nowrap; z-index: 50; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== NUMBER PAD MODAL ===== */
+  .numpad-overlay {
+    display: none; position: absolute; inset: 0;
+    background: rgba(0,0,0,0.6); z-index: 200;
+    align-items: flex-end; border-radius: 44px; overflow: hidden;
+  }
+  .numpad-overlay.open { display: flex; }
+
+  .numpad-sheet {
+    width: 100%; background: #181835;
+    border-radius: 28px 28px 0 0; padding-bottom: 16px;
+    animation: npUp 0.3s cubic-bezier(0.34,1.1,0.64,1);
+  }
+  @keyframes npUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  .numpad-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .numpad-title {
+    font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+    color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;
+  }
+  .numpad-done {
+    font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800;
+    color: #5CBF5A; cursor: pointer; padding: 4px 6px;
+  }
+  .numpad-done:active { opacity: 0.7; }
+
+  /* Big display */
+  .numpad-display {
+    display: flex; align-items: baseline; justify-content: center;
+    gap: 6px; padding: 20px 20px 8px;
+  }
+  .numpad-big {
+    font-family: 'Nunito', sans-serif; font-size: 52px; font-weight: 900;
+    color: #fff; letter-spacing: -2px; min-width: 120px; text-align: right; line-height: 1;
+  }
+  .numpad-big-unit {
+    font-family: 'Nunito Sans', sans-serif; font-size: 22px; font-weight: 600;
+    color: rgba(255,255,255,0.38); padding-bottom: 6px;
+  }
+
+  /* Unit pills inside pad */
+  .numpad-pills {
+    display: flex; justify-content: center; gap: 8px; padding: 0 20px 16px;
+  }
+  .np-pill {
+    font-size: 14px; font-weight: 700; font-family: 'Nunito', sans-serif;
+    padding: 5px 20px; border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.18);
+    color: rgba(255,255,255,0.38); cursor: pointer; transition: all 0.15s;
+  }
+  .np-pill.on { background: #5CBF5A; border-color: #5CBF5A; color: #173404; }
+
+  /* Key grid */
+  .numpad-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; margin: 0 12px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .np-key {
+    background: #20203e; height: 64px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Nunito', sans-serif; font-size: 26px; font-weight: 700;
+    color: #fff; cursor: pointer; transition: background 0.1s;
+    user-select: none; -webkit-user-select: none;
+  }
+  .np-key:active { background: #35356a; }
+  .np-key.np-zero { font-size: 26px; }
+  .np-key.np-dot { font-size: 32px; color: rgba(255,255,255,0.55); line-height: 0.6; }
+  .np-key.np-back { color: rgba(255,255,255,0.5); }
+  .np-key.np-back svg { width: 24px; height: 24px; }
+
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>58% ▪</span>
+  </div>
+
+  <!-- Top bar -->
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>58% ▪</span>
+  </div>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="profile-btn">
+      <div class="head"></div>
+      <div class="body"></div>
+    </div>
+    <div class="logo">Berry<span>.</span></div>
+    <div class="gear-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 8.6 15a1.65 1.65 0 0 0-1.82-.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 15 8.6a1.65 1.65 0 0 0 1.82.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 15z"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Scrollable tiles -->
+  <div class="scroll-area">
+
+    <!-- Sleep -->
+    <div class="tile tile-full tile-sleep">
+      <div class="tile-icon">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 8 Q30 8 30 20 Q30 32 18 32 Q24 28 24 20 Q24 12 16 10 Q18 8 22 8Z" fill="#04342C" opacity="0.75"/>
+          <text x="6" y="18" font-size="9" fill="#04342C" font-weight="900" font-family="Nunito,sans-serif" opacity="0.8">z</text>
+          <text x="12" y="12" font-size="11" fill="#04342C" font-weight="900" font-family="Nunito,sans-serif" opacity="0.8">z</text>
+          <text x="20" y="7" font-size="13" fill="#04342C" font-weight="900" font-family="Nunito,sans-serif" opacity="0.8">Z</text>
+        </svg>
+      </div>
+      <div class="tile-text">
+        <span class="tile-label">Sleep</span>
+      </div>
+    </div>
+
+    <!-- Nursing / Bottle -->
+    <div class="tile-row">
+      <div class="tile tile-half tile-nursing">
+        <div class="tile-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <ellipse cx="20" cy="24" rx="10" ry="12" fill="#4A1B0C" opacity="0.75"/>
+            <polygon points="20,6 13,16 27,16" fill="#4A1B0C" opacity="0.75"/>
+            <ellipse cx="20" cy="22" rx="5" ry="6" fill="#F07D3A" opacity="0.5"/>
+          </svg>
+        </div>
+        <span class="tile-label" style="font-size:17px;">Nursing</span>
+      </div>
+      <div class="tile tile-half tile-bottle">
+        <div class="tile-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="15" y="6" width="10" height="5" rx="2.5" fill="#4A1B0C" opacity="0.75"/>
+            <rect x="13" y="11" width="14" height="24" rx="7" fill="#4A1B0C" opacity="0.75"/>
+            <rect x="16" y="14" width="8" height="14" rx="4" fill="#F09040" opacity="0.55"/>
+          </svg>
+        </div>
+        <span class="tile-label" style="font-size:17px;">Bottle</span>
+      </div>
+    </div>
+
+    <!-- Solids -->
+    <div class="tile tile-full tile-solids">
+      <div class="tile-icon">
+        <svg viewBox="0 0 40 40" fill="none">
+          <ellipse cx="18" cy="26" rx="13" ry="7" fill="#4B1528" opacity="0.75"/>
+          <ellipse cx="18" cy="22" rx="13" ry="7" fill="#ED93B1" opacity="0.65"/>
+          <rect x="28" y="12" width="4" height="18" rx="2" fill="#4B1528" opacity="0.75"/>
+          <ellipse cx="30" cy="11" rx="4" ry="3" fill="#4B1528" opacity="0.75"/>
+        </svg>
+      </div>
+      <div class="tile-text">
+        <span class="tile-label">Solids</span>
+        <span class="tile-sub" style="color:#4B1528;">17m ago · avocado, banana…</span>
+      </div>
+    </div>
+
+    <!-- Nappy / Potty -->
+    <div class="tile-row">
+      <div class="tile tile-half tile-nappy">
+        <div class="tile-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="6" y="10" width="28" height="22" rx="6" fill="#412402" opacity="0.7"/>
+            <path d="M10 14 Q20 22 30 14" stroke="#F0C040" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M10 28 Q20 20 30 28" stroke="#F0C040" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.5"/>
+          </svg>
+        </div>
+        <span class="tile-label" style="font-size:17px;">Nappy</span>
+      </div>
+      <div class="tile tile-half tile-potty">
+        <div class="tile-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <ellipse cx="20" cy="30" rx="13" ry="7" fill="#633806" opacity="0.7"/>
+            <path d="M7 20 Q20 10 33 20" stroke="#633806" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <rect x="18" y="10" width="4" height="12" rx="2" fill="#633806" opacity="0.75"/>
+            <ellipse cx="20" cy="9" rx="4" ry="3" fill="#633806" opacity="0.75"/>
+          </svg>
+        </div>
+        <div class="tile-text">
+          <span class="tile-label" style="font-size:17px;">Potty</span>
+          <span class="tile-sub" style="color:#412402;">15m ago</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pumping -->
+    <div class="tile tile-full tile-pumping">
+      <div class="tile-icon">
+        <svg viewBox="0 0 40 40" fill="none">
+          <ellipse cx="14" cy="22" rx="11" ry="12" fill="#26215C" opacity="0.75"/>
+          <rect x="24" y="18" width="10" height="8" rx="3" fill="#26215C" opacity="0.75"/>
+          <ellipse cx="36" cy="22" rx="4" ry="6" fill="#AFA9EC" opacity="0.75"/>
+          <path d="M33 19 Q38 16 38 22 Q38 28 33 25" fill="#26215C" opacity="0.75"/>
+        </svg>
+      </div>
+      <span class="tile-label">Pumping</span>
+    </div>
+
+    <!-- Medicine -->
+    <div class="tile tile-full tile-medicine">
+      <div class="tile-icon">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="5" y="17" width="22" height="12" rx="6" fill="#04342C" opacity="0.75"/>
+          <rect x="5" y="17" width="11" height="12" rx="6" fill="#5DCAA5" opacity="0.7"/>
+          <rect x="30" y="8" width="6" height="26" rx="3" fill="#04342C" opacity="0.75"/>
+          <rect x="22" y="16" width="18" height="6" rx="3" fill="#04342C" opacity="0.75"/>
+        </svg>
+      </div>
+      <span class="tile-label">Medicine</span>
+    </div>
+
+    <!-- Growth -->
+    <div class="tile tile-full tile-growth" onclick="openGrowth()">
+      <div class="tile-icon">
+        <svg viewBox="0 0 40 40" fill="none">
+          <!-- Left footprint -->
+          <ellipse cx="13" cy="26" rx="5" ry="7" fill="#173404" opacity="0.8"/>
+          <circle cx="9" cy="18" r="2.5" fill="#173404" opacity="0.75"/>
+          <circle cx="13" cy="16" r="2" fill="#173404" opacity="0.75"/>
+          <circle cx="17" cy="17" r="2" fill="#173404" opacity="0.75"/>
+          <!-- Right footprint -->
+          <ellipse cx="27" cy="22" rx="5" ry="7" fill="#173404" opacity="0.8"/>
+          <circle cx="23" cy="14" r="2.5" fill="#173404" opacity="0.75"/>
+          <circle cx="27" cy="12" r="2" fill="#173404" opacity="0.75"/>
+          <circle cx="31" cy="13" r="2" fill="#173404" opacity="0.75"/>
+        </svg>
+      </div>
+      <span class="tile-label">Growth</span>
+    </div>
+
+    <!-- Temperature -->
+    <div class="tile tile-full tile-temperature">
+      <div class="tile-icon">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="17" y="6" width="8" height="26" rx="4" fill="#4B1528" opacity="0.75"/>
+          <circle cx="21" cy="33" r="8" fill="#4B1528" opacity="0.8"/>
+          <circle cx="21" cy="33" r="5" fill="#E84585" opacity="0.7"/>
+          <rect x="19" y="16" width="4" height="20" rx="2" fill="#F4C0D1" opacity="0.65"/>
+        </svg>
+      </div>
+      <span class="tile-label">Temperature</span>
+    </div>
+
+    <!-- Customise -->
+    <div class="tile tile-customise">
+      <div class="tile-icon">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#aaa" stroke-width="2.5" stroke-linecap="round">
+          <line x1="6" y1="14" x2="34" y2="14"/>
+          <line x1="6" y1="26" x2="34" y2="26"/>
+          <circle cx="15" cy="14" r="4" fill="#8B6ED4" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="26" cy="26" r="4" fill="#8B6ED4" stroke="#fff" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <span class="tile-label">Customise</span>
+    </div>
+
+  </div>
+
+  <!-- Footer nav -->
+  <div class="footer">
+    <div class="nav-item active">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <polygon points="12,3 2,12 5,12 5,21 10,21 10,15 14,15 14,21 19,21 19,12 22,12" fill="#555"/>
+        </svg>
+      </div>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="14" width="4" height="7" rx="1" fill="#555"/>
+          <rect x="10" y="9" width="4" height="12" rx="1" fill="#555"/>
+          <rect x="17" y="4" width="4" height="17" rx="1" fill="#555"/>
+        </svg>
+      </div>
+      <span class="nav-label">Reports</span>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 3 Q20 3 20 12 Q20 21 12 21 Q15 18 15 12 Q15 6 10 4 Z" fill="#555"/>
+          <circle cx="8" cy="16" r="3" fill="#555"/>
+        </svg>
+      </div>
+      <span class="nav-label">Sleep Plans</span>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="7" r="4" fill="#555"/>
+          <ellipse cx="12" cy="18" rx="7" ry="5" fill="#555"/>
+        </svg>
+      </div>
+      <span class="nav-label">Child</span>
+    </div>
+  </div>
+
+  <!-- ===== GROWTH PAGE ===== -->
+  <div class="page" id="growthPage">
+
+
+    <div class="growth-topbar">
+      <div class="close-btn" onclick="closeGrowth()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="3" x2="13" y2="13"/>
+          <line x1="13" y1="3" x2="3" y2="13"/>
+        </svg>
+      </div>
+      <span class="growth-title">Add growth data</span>
+    </div>
+
+    <div class="form-body">
+
+      <!-- Date -->
+      <div class="form-row" onclick="pickDate()">
+        <span class="form-label">Date</span>
+        <span class="form-value" id="dateVal">Today</span>
+        <input type="date" id="dateInput" onchange="updateDate(this.value)">
+      </div>
+
+      <!-- Time -->
+      <div class="form-row" onclick="pickTime()">
+        <span class="form-label">Time</span>
+        <span class="form-value" id="timeVal">—</span>
+        <input type="time" id="timeInput" onchange="updateTime(this.value)">
+      </div>
+
+      <!-- Height -->
+      <div class="form-row" onclick="openPad('height')">
+        <span class="form-label">Height</span>
+        <div class="field-right">
+          <span class="field-val empty" id="heightVal">Set</span>
+          <span class="field-unit" id="heightUnitLabel">cm</span>
+        </div>
+      </div>
+
+      <!-- Weight -->
+      <div class="form-row" onclick="openPad('weight')">
+        <span class="form-label">Weight</span>
+        <div class="field-right">
+          <span class="field-val empty" id="weightVal">Set</span>
+          <span class="field-unit" id="weightUnitLabel">kg</span>
+        </div>
+      </div>
+
+      <!-- Head circumference -->
+      <div class="form-row" onclick="openPad('head')">
+        <span class="form-label">Head circumference</span>
+        <div class="field-right">
+          <span class="field-val empty" id="headVal">Set</span>
+          <span class="field-unit">cm</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="save-wrap">
+      <button class="save-btn" onclick="saveGrowth()">Save</button>
+    </div>
+
+    <div class="toast" id="toast">✓ Growth data saved!</div>
+
+    <!-- NUMBER PAD OVERLAY (inside growthPage so it layers correctly) -->
+    <div class="numpad-overlay" id="numpadOverlay" onclick="padBgClick(event)">
+      <div class="numpad-sheet" onclick="event.stopPropagation()">
+
+        <div class="numpad-header">
+          <span class="numpad-title" id="padTitle">Height</span>
+          <span class="numpad-done" onclick="closePad()">Done</span>
+        </div>
+
+        <div class="numpad-display">
+          <span class="numpad-big" id="padBig">—</span>
+          <span class="numpad-big-unit" id="padBigUnit">cm</span>
+        </div>
+
+        <!-- Unit pills (only shown for height & weight) -->
+        <div class="numpad-pills" id="padPills">
+          <span class="np-pill on" id="pill1" onclick="switchUnit(0)">cm</span>
+          <span class="np-pill"    id="pill2" onclick="switchUnit(1)">in</span>
+        </div>
+
+        <div class="numpad-grid">
+          <div class="np-key" onclick="padKey('1')">1</div>
+          <div class="np-key" onclick="padKey('2')">2</div>
+          <div class="np-key" onclick="padKey('3')">3</div>
+          <div class="np-key" onclick="padKey('4')">4</div>
+          <div class="np-key" onclick="padKey('5')">5</div>
+          <div class="np-key" onclick="padKey('6')">6</div>
+          <div class="np-key" onclick="padKey('7')">7</div>
+          <div class="np-key" onclick="padKey('8')">8</div>
+          <div class="np-key" onclick="padKey('9')">9</div>
+          <div class="np-key np-dot" onclick="padKey('.')">·</div>
+          <div class="np-key np-zero" onclick="padKey('0')">0</div>
+          <div class="np-key np-back" onclick="padBack()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12H7M7 12l6-6M7 12l6 6"/>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  // ── Init time on load ──
+  (function() {
+    const now = new Date();
+    let h = now.getHours(), m = now.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    document.getElementById('timeVal').textContent = h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+    document.getElementById('timeInput').value = String(now.getHours()).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+    document.getElementById('dateInput').value = now.toISOString().split('T')[0];
+  })();
+
+  // ── Page nav ──
+  function openGrowth() { document.getElementById('growthPage').classList.add('active'); }
+  function closeGrowth() { document.getElementById('growthPage').classList.remove('active'); }
+
+  // ── Date / Time native pickers ──
+  function pickDate() {
+    const el = document.getElementById('dateInput');
+    try { el.showPicker(); } catch(e) { el.click(); }
+  }
+  function pickTime() {
+    const el = document.getElementById('timeInput');
+    try { el.showPicker(); } catch(e) { el.click(); }
+  }
+  function updateDate(val) {
+    if (!val) return;
+    const d = new Date(val + 'T00:00:00');
+    const today = new Date(); today.setHours(0,0,0,0);
+    const diff = d - today;
+    const el = document.getElementById('dateVal');
+    if (diff === 0)         { el.textContent = 'Today'; return; }
+    if (diff === -86400000) { el.textContent = 'Yesterday'; return; }
+    el.textContent = d.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+  }
+  function updateTime(val) {
+    if (!val) return;
+    let [h, m] = val.split(':').map(Number);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    document.getElementById('timeVal').textContent = h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+  }
+
+  // ── Number Pad state ──
+  let padField = null;   // 'height' | 'weight' | 'head'
+  let padStr   = '';     // raw digit string being built
+  const units  = { height: ['cm','in'], weight: ['kg','lb'], head: ['cm'] };
+  const store  = { height: { val:'', unit:'cm' }, weight: { val:'', unit:'kg' }, head: { val:'', unit:'cm' } };
+
+  function openPad(field) {
+    padField = field;
+    padStr   = store[field].val;
+
+    // Title
+    const titles = { height:'Height', weight:'Weight', head:'Head Circumference' };
+    document.getElementById('padTitle').textContent = titles[field];
+
+    // Unit pills
+    const u = units[field];
+    const pillsEl = document.getElementById('padPills');
+    if (u.length === 1) {
+      pillsEl.style.display = 'none';
+    } else {
+      pillsEl.style.display = 'flex';
+      document.getElementById('pill1').textContent = u[0];
+      document.getElementById('pill2').textContent = u[1];
+      const activeUnit = store[field].unit;
+      document.getElementById('pill1').className = 'np-pill' + (activeUnit === u[0] ? ' on' : '');
+      document.getElementById('pill2').className = 'np-pill' + (activeUnit === u[1] ? ' on' : '');
+    }
+
+    // Big unit label
+    document.getElementById('padBigUnit').textContent = store[field].unit;
+
+    refreshBig();
+    document.getElementById('numpadOverlay').classList.add('open');
+  }
+
+  function closePad() {
+    // Commit value
+    if (padField && padStr !== '') {
+      store[padField].val = padStr;
+      const displayEl = document.getElementById(padField + 'Val');
+      displayEl.textContent = padStr;
+      displayEl.classList.remove('empty');
+      // update unit label beside the row value
+      const unitEl = document.getElementById(padField + 'UnitLabel');
+      if (unitEl) unitEl.textContent = store[padField].unit;
+    }
+    document.getElementById('numpadOverlay').classList.remove('open');
+    padField = null;
+  }
+
+  function padBgClick(e) {
+    if (e.target === document.getElementById('numpadOverlay')) closePad();
+  }
+
+  function padKey(k) {
+    if (k === '.' && padStr.includes('.')) return;
+    if (padStr === '0' && k !== '.') { padStr = k; refreshBig(); return; }
+    if (padStr.length >= 6) return;
+    padStr += k;
+    refreshBig();
+  }
+
+  function padBack() {
+    padStr = padStr.slice(0, -1);
+    refreshBig();
+  }
+
+  function refreshBig() {
+    document.getElementById('padBig').textContent = padStr === '' ? '—' : padStr;
+  }
+
+  function switchUnit(idx) {
+    if (!padField) return;
+    const u = units[padField];
+    const prev = store[padField].unit;
+    const next = u[idx];
+    if (prev === next) return;
+    store[padField].unit = next;
+
+    // Convert current padStr value
+    const v = parseFloat(padStr);
+    if (!isNaN(v)) {
+      if (padField === 'height') {
+        padStr = prev === 'cm' ? (v / 2.54).toFixed(1) : (v * 2.54).toFixed(1);
+      } else if (padField === 'weight') {
+        padStr = prev === 'kg' ? (v * 2.20462).toFixed(2) : (v / 2.20462).toFixed(2);
+      }
+      // trim trailing zeros after decimal
+      if (padStr.includes('.')) padStr = padStr.replace(/\.?0+$/, '');
+    }
+
+    document.getElementById('pill1').className = 'np-pill' + (next === u[0] ? ' on' : '');
+    document.getElementById('pill2').className = 'np-pill' + (next === u[1] ? ' on' : '');
+    document.getElementById('padBigUnit').textContent = next;
+    refreshBig();
+  }
+
+  // ── Save ──
+  function saveGrowth() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(closeGrowth, 400);
+    }, 1800);
+  }
+</script>
+</body>
+</html>
